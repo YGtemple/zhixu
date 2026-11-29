@@ -1,0 +1,52 @@
+/* ===== 响应式与无障碍 ===== */
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    position: static; height: auto; flex-direction: column;
+    border-right: none; border-bottom: 1px solid var(--border);
+  }
+  .nav { flex-direction: row; flex-wrap: wrap; }
+  .nav-item { flex: 1 1 40%; justify-content: center; }
+  .kanban { grid-template-columns: 1fr; }
+  .week-wrap { grid-template-columns: repeat(2, 1fr); }
+  .stat-tiles { grid-template-columns: repeat(2, 1fr); }
+  .focus-stats { grid-template-columns: repeat(3, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+  .span2 { grid-column: span 1; }
+  .content { padding: 14px; }
+  .search { min-width: 0; }
+}
+
+@media (max-width: 560px) {
+  .week-wrap { grid-template-columns: 1fr; }
+  .stat-tiles { grid-template-columns: 1fr 1fr; }
+  .focus-stats { grid-template-columns: 1fr; }
+  .tabs { overflow-x: auto; }
+  .tab { white-space: nowrap; }
+  .task-actions { flex-direction: column; }
+  .heatmap { grid-template-columns: repeat(7, 1fr); }
+}
+
+/* 减弱动效：尊重系统设置 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* 键盘焦点可达性 */
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+
+/* 高对比度文本补充 */
+@media (prefers-contrast: more) {
+  :root { --text-2: var(--text); --text-3: var(--text); }
+}
+
+/* 打印：隐藏操作区 */
+@media print {
+  .sidebar, .topbar, .task-actions, .ai-card-wrap, .focus-controls { display: none !important; }
+  .app { display: block; }
+}

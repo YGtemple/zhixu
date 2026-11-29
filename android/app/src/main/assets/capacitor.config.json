@@ -1,0 +1,8 @@
+{
+	"appId": "app.zhixu",
+	"appName": "智序",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false
+	}
+}

@@ -1,0 +1,23 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Capacitor / Android build outputs
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
+
+# www/ is a generated copy of web/ for the Capacitor bundle
+www/
+
+# Local logs
+*.log
+
+# Editor
+.idea/
+*.iml
+.vscode/
