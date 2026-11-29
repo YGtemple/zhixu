@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider 共享路径：覆盖 Filesystem 插件写入的应用内部/外部文件目录与缓存，
+     供 Share 插件把导出文件以 content:// uri 授权给其他应用。 -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="internal_files" path="." />
+    <external-files-path name="external_files" path="." />
+    <external-path name="external_storage" path="." />
+    <cache-path name="cache_files" path="." />
+</paths>

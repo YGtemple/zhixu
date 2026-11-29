@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1222">
+  <meta name="description" content="智序 · 本地优先的日程与待办助手：日周月视图、周期任务、自然语言录入、番茄专注、统计与导出，数据默认留在本机。">
+  <!-- CSP：AI 端点由用户自行填写、域名不固定，无法在不破坏自定义端点的前提下把 connect-src 收敛为固定白名单，故保留 https:；localhost 条目仅供本机模型代理调试。应用不发起遥测外联，威胁边界见 SECURITY.md「网络外联边界」。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'self'; form-action 'none'; object-src 'none'">
+  <title>智序 · 日程与待办助手</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/views.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <!-- 图标雪碧图 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="6" rx="1"/></symbol>
+    <symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="3" height="14" rx="1"/><rect x="8.5" y="5" width="3" height="14" rx="1"/><rect x="14" y="5" width="3" height="14" rx="1"/><rect x="19" y="5" width="2" height="14" rx="1"/></symbol>
+    <symbol id="i-day" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 5h16M4 12h10M4 19h10"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-pomo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M12 7v0"/><circle cx="12" cy="14" r="7"/><path d="M12 14V10M16 5l2 2"/></symbol>
+    <symbol id="i-stat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 17V9M10 17V5M15 17v-7M20 17v-3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l11-11-4-4L4 16v4z"/><path d="M14 5l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V4h6v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9 1 4 3 0-1 4-4 0 0 4-3 0"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 9l5-5 5 5"/><path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 11l5 5 5-5"/><path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v4M12 18v0"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-11"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1 2H5l1-2z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9c0-2 6-2 6 1 0 2-3 2-3 4M12 18v0"/></symbol>
+  </svg>
+
+  <div class="app">
+    <!-- 侧边栏 -->
+    <aside class="sidebar" aria-label="侧边导航">
+      <div class="brand">
+        <div class="brand-logo">智</div>
+        <div>
+          <div class="brand-name">智序</div>
+          <div class="brand-sub">本地优先 · 日程待办</div>
+        </div>
+      </div>
+
+      <nav class="nav" role="tablist" aria-label="主导航">
+        <div class="nav-item active" data-tab="today" role="tab" tabindex="0"><svg class="ico"><use href="#i-today"/></svg>今日聚焦</div>
+        <div class="nav-item" data-tab="todo" role="tab" tabindex="0"><svg class="ico"><use href="#i-list"/></svg>待办列表<span class="nav-badge" id="navBadgeTodo">0</span></div>
+        <div class="nav-item" data-tab="kanban" role="tab" tabindex="0"><svg class="ico"><use href="#i-board"/></svg>看板</div>
+        <div class="nav-item" data-tab="week" role="tab" tabindex="0"><svg class="ico"><use href="#i-week"/></svg>周视图</div>
+        <div class="nav-item" data-tab="day" role="tab" tabindex="0"><svg class="ico"><use href="#i-day"/></svg>日视图</div>
+        <div class="nav-item" data-tab="calendar" role="tab" tabindex="0"><svg class="ico"><use href="#i-cal"/></svg>日历</div>
+        <div class="nav-item" data-tab="focus" role="tab" tabindex="0"><svg class="ico"><use href="#i-pomo"/></svg>专注番茄</div>
+        <div class="nav-item" data-tab="stat" role="tab" tabindex="0"><svg class="ico"><use href="#i-stat"/></svg>数据统计</div>
+      </nav>
+
+      <div class="quick-box">
+        <input id="quickInput" type="text" placeholder="一句话快速录入，如：明天下午3点交周报" aria-label="快速录入任务">
+        <button id="quickAdd" class="btn btn-primary btn-sm" aria-label="快速添加任务"><svg class="ico"><use href="#i-plus"/></svg>添加</button>
+      </div>
+
+      <div class="side-actions">
+        <button id="newTask" class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-plus"/></svg>完整表单</button>
+        <button id="importFileBtn" class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-import"/></svg>导入</button>
+        <button id="exportJSON" class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-export"/></svg>JSON 备份</button>
+        <button id="exportCSV" class="btn btn-ghost btn-sm">CSV</button>
+        <button id="exportICS" class="btn btn-ghost btn-sm">ICS 日历</button>
+        <button id="exportMarkdown" class="btn btn-ghost btn-sm">Markdown</button>
+        <button id="shareBtn" class="btn btn-ghost btn-sm" aria-label="分享清单"><svg class="ico"><use href="#i-export"/></svg>分享</button>
+        <button id="openApi" class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-key"/></svg>API 管理</button>
+        <button id="notifyBtn" class="btn btn-ghost btn-sm" aria-label="通知权限"><svg class="ico"><use href="#i-bell"/></svg><span id="notifyLabel">通知：未授权</span></button>
+        <button id="themeBtn" class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-moon"/></svg><span>跟随系统</span></button>
+      </div>
+      <input type="file" id="importFile" accept=".json,.csv,application/json,text/csv" hidden>
+
+      <div class="foot">
+        <label class="scene-pack-row"><span>身份模板</span>
+          <select id="scenePackSel" aria-label="选择身份模板"></select>
+        </label>
+        <div class="foot-row">
+          <button id="loadScenePack" class="btn btn-ghost btn-sm">载入模板</button>
+          <button id="loadDemo" class="btn btn-ghost btn-sm">演示数据</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主区域 -->
+    <main class="main">
+      <div class="topbar">
+        <input class="search" id="searchInput" type="search" placeholder="搜索标题、备注、标签…" aria-label="搜索任务">
+        <div class="tabs" role="tablist" aria-label="页面标签">
+          <button class="tab active" data-tab="today" role="tab"><svg class="ico"><use href="#i-today"/></svg>今日</button>
+          <button class="tab" data-tab="todo" role="tab"><svg class="ico"><use href="#i-list"/></svg>待办</button>
+          <button class="tab" data-tab="kanban" role="tab"><svg class="ico"><use href="#i-board"/></svg>看板</button>
+          <button class="tab" data-tab="week" role="tab"><svg class="ico"><use href="#i-week"/></svg>周</button>
+          <button class="tab" data-tab="day" role="tab"><svg class="ico"><use href="#i-day"/></svg>日</button>
+          <button class="tab" data-tab="calendar" role="tab"><svg class="ico"><use href="#i-cal"/></svg>日历</button>
+          <button class="tab" data-tab="focus" role="tab"><svg class="ico"><use href="#i-pomo"/></svg>专注</button>
+          <button class="tab" data-tab="stat" role="tab"><svg class="ico"><use href="#i-stat"/></svg>统计</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- 今日 -->
+        <section class="pane active" id="pane-today" role="tabpanel" aria-label="今日聚焦">
+          <div class="card">
+            <div class="section-head"><h3 id="todayHello">📌 今日聚焦</h3><span class="section-sub" id="todayCount">0</span></div>
+            <p id="todayHint" class="hint">载入中…</p>
+            <div id="todayList" class="task-list"></div>
+          </div>
+          <div class="card overdue-card" id="overdueCard" hidden>
+            <div class="section-head"><span class="section-title warn">⚠️ 已逾期</span><span class="section-sub" id="overdueCount">0</span></div>
+            <div id="overdueList" class="task-list"></div>
+          </div>
+          <div class="card" id="todayPlanWrap" hidden>
+            <div class="section-title">今日编排</div>
+            <div id="todayPlan"></div>
+          </div>
+
+          <div class="card ai-card-wrap">
+            <div class="ai-head">
+              <span class="ai-badge" id="aiBadge">未配置 · 离线可用</span>
+              <div class="mode-btns" role="group" aria-label="AI 模式">
+                <button class="mode-btn active" data-mode="nlp">建任务</button>
+                <button class="mode-btn" data-mode="batch">批量</button>
+                <button class="mode-btn" data-mode="advise">建议</button>
+                <button class="mode-btn" data-mode="break">拆解</button>
+                <button class="mode-btn" data-mode="review">复盘</button>
+                <button class="mode-btn" data-mode="conflict">冲突</button>
+              </div>
+            </div>
+            <div class="ai-banner" id="aiBanner">未配置接口时，建任务走本地规则兜底；其余 AI 能力不可用，不会伪造结果。</div>
+            <div class="ai-input-row">
+              <textarea id="aiInput" rows="2" placeholder="明早9点开会，紧急；周五下午3点写周报" aria-label="AI 输入"></textarea>
+              <button id="aiSend" class="btn btn-primary" aria-label="发送">发送</button>
+            </div>
+            <div id="aiOut" class="ai-out" aria-live="polite"></div>
+            <div id="aiActions" class="ai-actions"></div>
+          </div>
+        </section>
+
+        <!-- 待办 -->
+        <section class="pane" id="pane-todo" role="tabpanel" aria-label="待办列表">
+          <div class="filters">
+            <div class="seg" id="segStatus" role="tablist" aria-label="状态筛选">
+              <button class="on" data-stat="">全部</button><button data-stat="todo">未完成</button><button data-stat="doing">进行中</button><button data-stat="done">已完成</button>
+            </div>
+            <div class="seg" id="segPri" role="tablist" aria-label="优先级筛选">
+              <button class="on" data-pri="">全部</button><button data-pri="high">高</button><button data-pri="med">中</button><button data-pri="low">低</button>
+            </div>
+            <div class="seg" id="segCat" role="tablist" aria-label="分类筛选">
+              <button class="on" data-cat="">全部</button><button data-cat="工作">工作</button><button data-cat="学习">学习</button><button data-cat="生活">生活</button>
+            </div>
+            <select id="sortSel" class="btn btn-ghost btn-sm" aria-label="排序方式">
+              <option value="due">按截止时间</option>
+              <option value="priority">按优先级</option>
+              <option value="created">按创建时间</option>
+              <option value="title">按标题</option>
+            </select>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+
+        <!-- 看板 -->
+        <section class="pane" id="pane-kanban" role="tabpanel" aria-label="看板">
+          <div class="kanban">
+            <div class="kb-col"><div class="kb-head"><span class="dot"></span>待开始<span class="kb-count" id="kc-todo">0</span></div><div class="kb-list" data-list="todo"></div></div>
+            <div class="kb-col"><div class="kb-head"><span class="dot"></span>进行中<span class="kb-count" id="kc-doing">0</span></div><div class="kb-list" data-list="doing"></div></div>
+            <div class="kb-col"><div class="kb-head"><span class="dot"></span>已完成<span class="kb-count" id="kc-done">0</span></div><div class="kb-list" data-list="done"></div></div>
+          </div>
+        </section>
+
+        <!-- 周视图 -->
+        <section class="pane" id="pane-week" role="tabpanel" aria-label="周视图">
+          <div class="pane-head">
+            <button id="weekPrev" class="btn btn-ghost btn-sm" aria-label="上一周">‹</button>
+            <div class="section-title" id="weekTitle">周视图</div>
+            <button id="weekNext" class="btn btn-ghost btn-sm" aria-label="下一周">›</button>
+          </div>
+          <div class="week-wrap" id="weekWrap" aria-label="时间轴式周视图"></div>
+        </section>
+
+        <!-- 日视图 -->
+        <section class="pane" id="pane-day" role="tabpanel" aria-label="日视图">
+          <div class="pane-head">
+            <button id="dayPrev" class="btn btn-ghost btn-sm" aria-label="前一天">‹</button>
+            <input type="date" id="dayPicker" class="btn btn-ghost btn-sm" aria-label="选择日期">
+            <button id="dayNext" class="btn btn-ghost btn-sm" aria-label="后一天">›</button>
+          </div>
+          <div class="timeline-summary" id="daySummary"></div>
+          <div class="day-view" id="dayView" aria-label="精细日视图"></div>
+        </section>
+
+        <!-- 日历 -->
+        <section class="pane" id="pane-calendar" role="tabpanel" aria-label="日历">
+          <div class="pane-head">
+            <button id="calPrev" class="btn btn-ghost btn-sm" aria-label="上一月">‹</button>
+            <div class="section-title" id="calMonthLabel"></div>
+            <button id="calNext" class="btn btn-ghost btn-sm" aria-label="下一月">›</button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </section>
+
+        <!-- 专注番茄 -->
+        <section class="pane" id="pane-focus" role="tabpanel" aria-label="专注番茄">
+          <div class="focus-stage" id="focusStage">
+            <svg viewBox="0 0 100 100" class="focus-ring" aria-hidden="true">
+              <circle class="fg-bg" cx="50" cy="50" r="46"/>
+              <circle class="fg" id="focusFg" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/>
+            </svg>
+            <div class="focus-time" id="focusTime">25:00</div>
+            <div class="focus-task" id="focusTask">选择一个任务开始专注…</div>
+          </div>
+          <div class="focus-controls">
+            <select id="focusTaskSel" class="btn btn-ghost btn-sm" aria-label="关联任务"></select>
+            <select id="focusLen" class="btn btn-ghost btn-sm" aria-label="专注时长">
+              <option value="15">15 分钟</option><option value="25" selected>25 分钟</option><option value="30">30 分钟</option><option value="45">45 分钟</option>
+            </select>
+            <button class="btn btn-primary" id="focusStartBtn">开始</button>
+          </div>
+          <div class="focus-stats">
+            <div class="focus-stat"><div class="lab">今日专注（分钟）</div><div class="num" id="focusToday">0</div></div>
+            <div class="focus-stat"><div class="lab">完成番茄数</div><div class="num" id="focusCount">0</div></div>
+            <div class="focus-stat"><div class="lab">连续天数</div><div class="num" id="focusStreak">0</div></div>
+          </div>
+          <div class="focus-records"><h4>近期番茄记录</h4><div id="focusRecords"></div></div>
+        </section>
+
+        <!-- 统计 -->
+        <section class="pane" id="pane-stat" role="tabpanel" aria-label="数据统计">
+          <div class="stat-tiles">
+            <div class="stat-tile"><div class="lab">总任务</div><div class="num" id="stTotal">0</div></div>
+            <div class="stat-tile"><div class="lab">已完成</div><div class="num" id="stDone">0</div><div class="delta" id="stRate">完成率 0%</div></div>
+            <div class="stat-tile"><div class="lab">逾期</div><div class="num" id="stOver">0</div></div>
+            <div class="stat-tile"><div class="lab">累计专注（分钟）</div><div class="num" id="stFocus">0</div><div class="delta" id="stPomo">番茄 0 个</div></div>
+          </div>
+          <div class="chart-card"><div class="chart-head"><h4>近 14 天完成趋势</h4></div><svg class="chart-svg" id="chartLine" viewBox="0 0 600 160" preserveAspectRatio="none" role="img" aria-label="近 14 天完成趋势图"></svg></div>
+          <div class="chart-card"><div class="chart-head"><h4>近 14 天活跃热力</h4></div><div class="heatmap" id="heatmap"></div></div>
+          <div class="chart-card"><div class="chart-head"><h4>分类分布</h4></div><svg class="chart-svg" id="chartCat" viewBox="0 0 200 160" role="img" aria-label="分类分布图"></svg></div>
+          <div class="chart-card"><div class="chart-head"><h4>身份场景分布</h4></div><div id="sceneList" class="scene-list"></div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 任务编辑弹窗 -->
+  <div class="modal" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="taskModalTitle">新建任务</h3><button class="btn btn-ghost btn-sm" data-close="taskModal" aria-label="关闭">✕</button></div>
+      <form id="taskForm" class="form-grid">
+        <label class="span2">标题<input id="fTitle" maxlength="200" required placeholder="任务标题"></label>
+        <label>日期<input type="date" id="fDate"></label>
+        <label>时间<input type="time" id="fTime"></label>
+        <label>状态<select id="fStatus"><option value="todo">未完成</option><option value="doing">进行中</option><option value="done">已完成</option></select></label>
+        <label>优先级<select id="fPriority"><option value="med">中</option><option value="high">高</option><option value="low">低</option></select></label>
+        <label>分类<select id="fCategory"><option>工作</option><option>学习</option><option>生活</option></select></label>
+        <label>身份场景<select id="fScene"></select></label>
+        <label>预计时长（分钟）<input type="number" id="fDuration" min="1" max="1440" value="45"></label>
+        <label>提前提醒（分钟，0 不提醒）<input type="number" id="fReminder" min="0" value="0"></label>
+        <span class="hint form-hint">原生壳内通过本地通知插件定时调度；浏览器/PWA 仅在页面打开且通知授权后即时提醒，关闭页面不保证送达。</span>
+        <label>重复<select id="fRepeat"><option value="none">不重复</option><option value="daily">每天</option><option value="weekly">每周</option><option value="monthly">每月</option><option value="yearly">每年</option></select></label>
+        <label>星期（自定义，如 周一 周三）<input id="fRepeatCustom" placeholder="留空则按上面规则"></label>
+        <label>标签（用 | 分隔）<input id="fTags"></label>
+        <label class="span2">备注<textarea id="fNote" rows="2" maxlength="4000"></textarea></label>
+        <label class="span2">子任务（每行一条）<textarea id="fSubtasks" rows="3"></textarea></label>
+        <div class="form-actions span2">
+          <button type="button" id="fCancel" class="btn btn-ghost">取消</button>
+          <button type="button" id="fSave" class="btn btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- API 管理弹窗 -->
+  <div class="modal" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiTitle">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="apiTitle">API 管理（可选）</h3><button class="btn btn-ghost btn-sm" data-close="apiModal" aria-label="关闭">✕</button></div>
+      <p class="hint" id="apSecurityHint">默认密钥只在本次会话内存中保留，刷新后需重新填写，不写入本机存储与备份。原生壳内勾选「在本机保存」后密钥经 SecureStore 加密落沙箱；浏览器 / PWA 环境不提供记住选项，密钥不写入浏览器沙箱。未配置时建任务可走本地规则兜底。</p>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div class="form-grid">
+        <label class="span2">接口地址<input id="apUrl" placeholder="https://…/chat/completions"></label>
+        <label class="span2">API Key<input id="apKey" type="password" autocomplete="off" placeholder="默认仅本次会话保留"></label>
+        <label class="span2"><input type="checkbox" id="apRemember"><span id="apRememberLabel"> 在本机加密保存（Keystore 安全区；关闭则仅本次会话保留内存中的 Key）</span></label>
+        <label>模型<input id="apModel"></label>
+        <label>温度<input type="number" id="apTemp" step="0.1" min="0" max="2" value="0.4"></label>
+        <label>最大 Token<input type="number" id="apMax" min="1" value="2048"></label>
+        <label>流式<select id="apStream"><option value="1">开启</option><option value="0">关闭</option></select></label>
+        <label>每日上限<input type="number" id="apDaily" min="0" value="100"></label>
+        <label>会话上限<input type="number" id="apSess" min="0" value="30"></label>
+      </div>
+      <div class="quota"><div>今日额度：<span id="quotaUsed">0</span>/<span id="quotaTotal">0</span></div><div class="quota-bar"><div id="quotaBar" style="width:0%"></div></div></div>
+      <div class="form-actions">
+        <button id="apClear" class="btn btn-ghost btn-danger">清除配置</button>
+        <button id="apTest" class="btn btn-ghost">测试连接</button>
+        <button id="apSave" class="btn btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+    <div class="modal-box confirm-box">
+      <h3 id="cfTitle">请确认</h3>
+      <p id="cfMsg"></p>
+      <div class="form-actions">
+        <button id="cfCancel" class="btn btn-ghost">取消</button>
+        <button id="cfOk" class="btn btn-destructive">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 欢迎层 -->
+  <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="欢迎使用智序">
+    <div class="welcome-box">
+      <div class="brand-logo big">智</div>
+      <h2>欢迎使用智序</h2>
+      <p class="hint">本地优先的日程与待办助手。数据默认只存在你的设备上，可随时导出 JSON 备份。</p>
+      <label class="scene-pack-row"><span>身份模板（可选）</span>
+        <select id="welcomeSceneSel" aria-label="选择身份模板"></select>
+      </label>
+      <div class="form-actions center">
+        <button id="welcomePack" class="btn btn-ghost">载入所选模板</button>
+        <button id="welcomeDemo" class="btn btn-ghost">先看看演示数据</button>
+        <button id="welcomeStart" class="btn btn-primary">直接开始</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

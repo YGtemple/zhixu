@@ -1,0 +1,35 @@
+{
+  "name": "zhixu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "智序 · 本地优先的日程与待办助手（Web/PWA + Capacitor Android）",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:unit": "node --test test/*.test.js",
+    "smoke": "node scripts/smoke.mjs",
+    "audit": "node scripts/audit.js",
+    "supply-chain": "node scripts/supply-chain.mjs",
+    "serve": "node scripts/serve.js",
+    "test:e2e": "node scripts/e2e.mjs",
+    "perf": "node scripts/perf.mjs",
+    "test:all": "node scripts/ci.mjs",
+    "gen-icons": "node scripts/gen-icons.mjs",
+    "sync:web": "cp -r web/. www/"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

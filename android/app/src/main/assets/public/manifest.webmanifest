@@ -1,0 +1,17 @@
+{
+  "name": "智序 · 日程与待办助手",
+  "short_name": "智序",
+  "description": "本地优先的日程与待办助手：多视图、周期任务、自然语言录入、番茄专注、统计与导出。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1222",
+  "theme_color": "#0f1222",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

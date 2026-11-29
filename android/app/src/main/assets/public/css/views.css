@@ -1,0 +1,67 @@
+/* ===== 看板 ===== */
+.kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.kb-col { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.kb-head { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 10px; }
+.kb-count { margin-left: auto; color: var(--text-3); font-size: var(--fs-13); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c1); }
+.kb-list { display: flex; flex-direction: column; gap: 8px; min-height: 60px; }
+.kb-list .task-card { padding: 10px; }
+
+/* ===== 周视图 ===== */
+.pane-head { display: flex; align-items: center; gap: 12px; justify-content: center; }
+.week-wrap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.week-col { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; min-height: 160px; }
+.week-col.weekend { opacity: .75; }
+.week-col-head { font-size: var(--fs-13); color: var(--text-2); margin-bottom: 8px; font-weight: 600; }
+.mini-task { font-size: 12px; background: var(--card-2); border-radius: 7px; padding: 6px 8px; margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+.mini-task .meta-pri { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.mini-task .pri-high { background: var(--c-red); }
+.mini-task .pri-med { background: var(--c-amber); }
+.mini-task .pri-low { background: var(--text-3); }
+.mini-empty { color: var(--text-3); font-size: 12px; text-align: center; }
+
+/* ===== 日视图 ===== */
+.timeline-summary { color: var(--text-2); font-size: var(--fs-13); }
+.day-view { display: flex; flex-direction: column; gap: 10px; }
+.day-row { display: flex; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.day-time { width: 70px; color: var(--c1); font-weight: 600; flex: none; }
+.day-body { min-width: 0; }
+
+/* ===== 日历 ===== */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-cell { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; min-height: 76px; }
+.cal-cell.out { opacity: .4; }
+.cal-cell.today { border-color: var(--c1); }
+.cal-day { font-size: var(--fs-13); font-weight: 600; }
+.cal-dots { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.cal-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.cal-dot.pri-high { background: var(--c-red); }
+.cal-dot.pri-med { background: var(--c-amber); }
+.cal-dot.pri-low { background: var(--text-3); }
+
+/* ===== 专注 ===== */
+.focus-stage { position: relative; display: grid; place-items: center; padding: 24px; }
+.focus-ring { width: 220px; height: 220px; transform: rotate(-90deg); }
+.fg-bg { fill: none; stroke: var(--card-2); stroke-width: 6; }
+.fg { fill: none; stroke: var(--c1); stroke-width: 6; stroke-linecap: round; }
+.focus-time { position: absolute; font-size: 34px; font-weight: 700; }
+.focus-task { position: absolute; bottom: 36px; color: var(--text-3); font-size: var(--fs-13); }
+.focus-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.focus-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.focus-stat, .stat-tile { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.focus-stat .lab, .stat-tile .lab { font-size: var(--fs-13); color: var(--text-3); }
+.focus-stat .num, .stat-tile .num { font-size: 26px; font-weight: 700; margin-top: 4px; }
+.stat-tile .delta { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.focus-records { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.pomo-row { font-size: var(--fs-13); color: var(--text-2); padding: 4px 0; }
+
+/* ===== 统计 ===== */
+.stat-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.chart-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.chart-head { margin-bottom: 10px; }
+.chart-svg { width: 100%; height: 160px; }
+.heatmap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+.heat-cell { aspect-ratio: 1; border-radius: 6px; background: var(--card-2); }
+.heat-cell.l1 { background: rgba(79, 139, 255, .35); }
+.heat-cell.l2 { background: rgba(79, 139, 255, .65); }
+.heat-cell.l3 { background: var(--c1); }
